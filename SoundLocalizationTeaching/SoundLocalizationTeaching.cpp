@@ -8,6 +8,8 @@
 #include <QDebug>
 #include <QLabel>
 #include <QPushButton>
+#include <QResource>
+#include <QFile>
 
 constexpr int SAMPLE_RATE = 48000;
 constexpr int MAX_ITD = 800; // Maximum ITD in microseconds
@@ -23,6 +25,8 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	{
 		qWarning() << "Default audio output device does not support the desired audio format.";
 	}
+	m_audioSink = std::make_unique<QAudioSink>(m_currentDevice, m_audioFormat);
+	m_audioSink->setVolume(0.25f);
 	
 	QWidget* window = new QWidget;
 	QVBoxLayout* layout = new QVBoxLayout;
@@ -80,6 +84,10 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	setCentralWidget(window);
 	window->show();
 
+	QFile file(":/handclap.raw");
+	file.open(QIODevice::ReadOnly);
+	m_audioDataRaw = file.readAll();
+
 }
 
 SoundLocalizationTeaching::~SoundLocalizationTeaching()
@@ -93,9 +101,24 @@ void SoundLocalizationTeaching::playITD()
 void SoundLocalizationTeaching::playILD()
 {
 	// Implement the logic to play sound with ILD based on m_leftSlider and m_rightSlider values
+	int leftVolumeDb = m_leftSlider->value();
+	int rightVolumeDb = m_rightSlider->value();
+	const auto Nsamples = m_audioDataRaw.size() / (sizeof(float));
+	std::vector<float> audioData(Nsamples * 2);
+	const float factorLeft = std::pow(10.0f, leftVolumeDb / 20.0f);
+	const float factorRight = std::pow(10.0f, rightVolumeDb / 20.0f);
+	const float* pInput = reinterpret_cast<const float*>(m_audioDataRaw.constData());
+	for (int i = 0; i < Nsamples; ++i) {
+		audioData[2 * i] = std::clamp(pInput[i] * factorLeft, -1.0f, 1.0f);
+		audioData[2 * i + 1] = std::clamp(pInput[i] * factorRight, -1.0f, 1.0f);
+	}
+	m_audioSink->reset();
+	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
+	m_audioSink->stop();
 }
 
 void SoundLocalizationTeaching::playCombined()
 {
 	// Implement the logic to play sound with both ITD and ILD based on slider values
+	// this is a preliminary implementation
 }

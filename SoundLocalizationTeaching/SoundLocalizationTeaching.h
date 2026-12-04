@@ -5,9 +5,11 @@
 
 #include <QtWidgets/QMainWindow>
 #include <QAudioDevice>
+#include <QAudioSink>
 #include <QAudioFormat>
 #include <QPushButton>
 #include <QSlider>
+#include <QByteArray>
 
 class SoundLocalizationTeaching : public QMainWindow
 {
@@ -26,6 +28,8 @@ private:
 	QSlider* m_itdSlider{};
 	QSlider* m_leftSlider{};
 	QSlider* m_rightSlider{};
+	QByteArray m_audioDataRaw{};
+	std::unique_ptr<QAudioSink> m_audioSink{};
 
 private slots:
 	void playITD();
