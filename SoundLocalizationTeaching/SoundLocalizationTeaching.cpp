@@ -174,6 +174,23 @@ void SoundLocalizationTeaching::playILD()
 
 void SoundLocalizationTeaching::playCombined()
 {
-	// Implement the logic to play sound with both ITD and ILD based on slider values
-	// this is a preliminary implementation
+	double itd = static_cast<double>(m_itdSlider->value()) / 1e6; // Convert microseconds to seconds
+	// Implement the logic to play sound with ILD based on m_leftSlider and m_rightSlider values
+	int leftVolumeDb = m_leftSlider->value();
+	int rightVolumeDb = m_rightSlider->value();
+	const float factorLeft = std::pow(10.0f, leftVolumeDb / 20.0f);
+	const float factorRight = std::pow(10.0f, rightVolumeDb / 20.0f);
+	std::vector<float> shiftedAudioData = m_audioData; // Copy original audio data
+	TimeShiftAudio(shiftedAudioData, itd);
+	const auto Nsamples = m_audioData.size();
+	std::vector<float> audioData(Nsamples * 2);
+	for (int i = 0; i < Nsamples; ++i) {
+		audioData[2 * i] = std::clamp(m_audioData[i] * factorLeft * 0.7f, -1.0f, 1.0f);
+		audioData[2 * i + 1] = std::clamp(shiftedAudioData[i] * factorRight * 0.7f, -1.0f, 1.0f);
+	}
+	m_audioSink->reset();
+	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
+	QAudio::Error error = m_audioSink->error();
+	qDebug() << "Audio sink error:" << error;
+	m_audioSink->stop();
 }
