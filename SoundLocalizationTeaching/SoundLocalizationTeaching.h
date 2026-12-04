@@ -1,0 +1,32 @@
+#pragma once
+
+#include <QtWidgets/QMainWindow>
+#include <QAudioDevice>
+#include <QAudioFormat>
+#include <QPushButton>
+#include <QSlider>
+
+class SoundLocalizationTeaching : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    SoundLocalizationTeaching(QWidget *parent = nullptr);
+    ~SoundLocalizationTeaching();
+
+private:
+    QAudioDevice m_currentDevice;
+	QAudioFormat m_audioFormat{};
+    QPushButton* m_playITD{};
+	QPushButton* m_playILD{};
+	QPushButton* m_playCombined{};
+	QSlider* m_itdSlider{};
+	QSlider* m_leftSlider{};
+	QSlider* m_rightSlider{};
+
+private slots:
+	void playITD();
+	void playILD();
+	void playCombined();
+};
+
