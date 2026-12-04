@@ -10,11 +10,48 @@
 #include <QPushButton>
 #include <QResource>
 #include <QFile>
+#include <span>
+#include <numbers>
 #include <cmath>
 #include <cstring>
+#include <fftw3.h>
 
 constexpr int SAMPLE_RATE = 48000;
 constexpr int MAX_ITD = 800; // Maximum ITD in microseconds
+
+static void TimeShiftAudio(std::span<float> data, double itd)
+{
+	const auto N = data.size();
+	double* in = fftw_alloc_real(N);
+	fftw_complex* out = fftw_alloc_complex(N / 2 + 1);
+	for (std::size_t i = 0; i < N; ++i)
+	{
+		in[i] = data[i];
+	}
+
+	fftw_plan p = fftw_plan_dft_r2c_1d(N, in, out, FFTW_ESTIMATE);
+	fftw_execute(p);
+	fftw_destroy_plan(p);
+	for (std::size_t i = 0; i < N / 2 + 1; ++i)
+	{
+		double freq = static_cast<double>(i) * SAMPLE_RATE / N;
+		double phaseShift = 2.0 * std::numbers::pi * freq * itd;
+		double real = out[i][0];
+		double imag = out[i][1];
+		out[i][0] = real * cos(phaseShift) - imag * sin(phaseShift);
+		out[i][1] = real * sin(phaseShift) + imag * cos(phaseShift);
+	}
+	fftw_plan p_inv = fftw_plan_dft_c2r_1d(N, out, in, FFTW_ESTIMATE);
+	fftw_execute(p_inv);
+	fftw_destroy_plan(p_inv);
+	for (std::size_t i = 0; i < N; ++i)
+	{
+		data[i] = in[i]/N;
+	}
+	fftw_free(in);
+	fftw_free(out);
+}
+
 
 SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
     : QMainWindow(parent)
@@ -101,7 +138,20 @@ SoundLocalizationTeaching::~SoundLocalizationTeaching()
 
 void SoundLocalizationTeaching::playITD()
 {
-	// Implement the logic to play sound with ITD based on m_itdSlider value
+	double itd = static_cast<double>(m_itdSlider->value()) / 1e6; // Convert microseconds to seconds
+	std::vector<float> shiftedAudioData = m_audioData; // Copy original audio data
+	TimeShiftAudio(shiftedAudioData, itd);
+	const auto Nsamples = m_audioData.size();
+	std::vector<float> audioData(Nsamples * 2);
+	for (int i = 0; i < Nsamples; ++i) {
+		audioData[2 * i] = std::clamp(m_audioData[i]*0.7f, -1.0f, 1.0f);
+		audioData[2 * i + 1] = std::clamp(shiftedAudioData[i]*0.7f, -1.0f, 1.0f);
+	}
+	m_audioSink->reset();
+	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
+	QAudio::Error error = m_audioSink->error();
+	qDebug() << "Audio sink error:" << error;
+	m_audioSink->stop();
 }
 
 void SoundLocalizationTeaching::playILD()
