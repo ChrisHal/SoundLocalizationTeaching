@@ -2,6 +2,13 @@
   "version": 3,
   "configurePresets": [
     {
+      "name": "Default",
+      "inherits": "vcpkg",
+      "environment": {
+        "VCPKG_ROOT": "/home/chal/source/repos/vcpkg"
+      }
+    },
+    {
       "name": "Debug-x64",
       "displayName": "Debug (x64)",
       "binaryDir": "${sourceDir}/out/build/debug",
