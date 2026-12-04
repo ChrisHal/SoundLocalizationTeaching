@@ -1,3 +1,6 @@
+// Copyright (C) 2026 by Christian R Halaszovich
+// SPDX-License-Identifier: GPL-3.0
+
 #include "SoundLocalizationTeaching.h"
 #include <QMediaDevices>
 #include <QVBoxLayout>
