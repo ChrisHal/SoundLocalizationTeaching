@@ -12,12 +12,15 @@ find_package(Qt6 REQUIRED COMPONENTS
         Widgets
         Multimedia
 )
+
 qt_standard_project_setup()
+set(CMAKE_AUTORCC ON)
 
 set(PROJECT_SOURCES
     main.cpp
     SoundLocalizationTeaching.h
     SoundLocalizationTeaching.cpp
+    SoundLocalizationTeaching.qrc
 )
 
 qt_add_executable(${PROJECT_NAME} ${PROJECT_SOURCES})
