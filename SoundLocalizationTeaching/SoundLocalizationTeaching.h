@@ -10,6 +10,8 @@
 #include <QPushButton>
 #include <QSlider>
 #include <QByteArray>
+#include <vector>
+#include <memory>
 
 class SoundLocalizationTeaching : public QMainWindow
 {
@@ -29,6 +31,7 @@ private:
 	QSlider* m_leftSlider{};
 	QSlider* m_rightSlider{};
 	QByteArray m_audioDataRaw{};
+	std::vector<float> m_audioData{};
 	std::unique_ptr<QAudioSink> m_audioSink{};
 
 private slots:

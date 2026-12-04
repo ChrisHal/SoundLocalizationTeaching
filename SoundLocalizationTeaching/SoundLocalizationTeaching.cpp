@@ -10,6 +10,8 @@
 #include <QPushButton>
 #include <QResource>
 #include <QFile>
+#include <cmath>
+#include <cstring>
 
 constexpr int SAMPLE_RATE = 48000;
 constexpr int MAX_ITD = 800; // Maximum ITD in microseconds
@@ -85,8 +87,12 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	window->show();
 
 	QFile file(":/handclap.raw");
-	file.open(QIODevice::ReadOnly);
+	if (!file.open(QIODevice::ReadOnly)) {
+		qDebug() << "Failed to open audio file.";
+	}
 	m_audioDataRaw = file.readAll();
+	m_audioData.resize(m_audioDataRaw.size() / sizeof(float));
+	std::memcpy(m_audioData.data(), m_audioDataRaw.constData(), m_audioData.size()*sizeof(float));
 
 }
 
@@ -103,14 +109,13 @@ void SoundLocalizationTeaching::playILD()
 	// Implement the logic to play sound with ILD based on m_leftSlider and m_rightSlider values
 	int leftVolumeDb = m_leftSlider->value();
 	int rightVolumeDb = m_rightSlider->value();
-	const auto Nsamples = m_audioDataRaw.size() / (sizeof(float));
+	const auto Nsamples = m_audioData.size();
 	std::vector<float> audioData(Nsamples * 2);
 	const float factorLeft = std::pow(10.0f, leftVolumeDb / 20.0f);
 	const float factorRight = std::pow(10.0f, rightVolumeDb / 20.0f);
-	const float* pInput = reinterpret_cast<const float*>(m_audioDataRaw.constData());
 	for (int i = 0; i < Nsamples; ++i) {
-		audioData[2 * i] = std::clamp(pInput[i] * factorLeft, -1.0f, 1.0f);
-		audioData[2 * i + 1] = std::clamp(pInput[i] * factorRight, -1.0f, 1.0f);
+		audioData[2 * i] = std::clamp(m_audioData[i] * factorLeft, -1.0f, 1.0f);
+		audioData[2 * i + 1] = std::clamp(m_audioData[i] * factorRight, -1.0f, 1.0f);
 	}
 	m_audioSink->reset();
 	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
