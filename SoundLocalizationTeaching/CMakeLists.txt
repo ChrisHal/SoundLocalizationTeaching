@@ -42,3 +42,32 @@ target_link_libraries(${PROJECT_NAME}
         Qt::Multimedia
 )
 
+if (MSVC)
+    # warning level 4 and some
+    add_compile_options(/W4 /sdl /EHsc)
+else()
+    # lots of warnings
+    add_compile_options(-Wall -Wextra -pedantic 
+       #-Werror
+       )
+endif()
+
+if(WIN32 OR APPLE)
+install(TARGETS ${PROJECT_NAME}
+	RUNTIME
+	BUNDLE DESTINATION .)
+	qt_generate_deploy_app_script(
+    TARGET ${PROJECT_NAME}
+    OUTPUT_SCRIPT deploy_script
+	NO_COMPILER_RUNTIME
+	)
+install(SCRIPT ${deploy_script})
+    if(WIN32)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/fftw3.dll TYPE BIN)
+    endif()
+else()
+	install(TARGETS ${PROJECT_NAME}
+		BUNDLE DESTINATION .
+		RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+	)
+endif()
