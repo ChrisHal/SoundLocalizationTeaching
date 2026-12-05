@@ -62,7 +62,7 @@
             }
         },
         {
-            "name": "mac_default",
+            "name": "mac_default_debug",
             "displayName": "Clang 21.0.0 arm64-apple-darwin27.2.0",
             "description": "Compiler werden verwendet: C = /usr/bin/clang, CXX = /usr/bin/clang++",
             "binaryDir": "${sourceDir}/out/build/${presetName}",
@@ -70,10 +70,12 @@
               "CMAKE_INSTALL_PREFIX": "${sourceDir}/out/install/${presetName}",
               "CMAKE_C_COMPILER": "/usr/bin/clang",
               "CMAKE_CXX_COMPILER": "/usr/bin/clang++",
-              "CMAKE_BUILD_TYPE": "Debug"
+              "CMAKE_BUILD_TYPE": "Debug",
+              "CMAKE_PREFIX_PATH": "$env{QTDIR}"
             },
             "inherits": "vcpkg",
             "environment": {
+              "QTDIR": "/Users/chal/Qt/6.12.1/macos/",
               "VCPKG_ROOT": "/Users/chal/source/repos/vcpkg"
             }
         }
@@ -84,3 +86,4 @@
         }
     }
 }
+
