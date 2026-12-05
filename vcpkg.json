@@ -1,6 +1,13 @@
 {
-  "dependencies": [
-    {"name": "fftw3",
-    "features": ["avx"]}
-  ]
+	"dependencies": [
+		{
+			"name": "fftw3",
+			"features": [
+				{
+					"name": "avx",
+					"platform": "x64"
+				}
+			]
+		}
+	]
 }
