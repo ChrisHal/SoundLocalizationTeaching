@@ -7,7 +7,9 @@
 #include <QAudioDevice>
 #include <QAudioSink>
 #include <QAudioFormat>
+#include <QMediaDevices>
 #include <QPushButton>
+#include <QComboBox>
 #include <QSlider>
 #include <QByteArray>
 #include <vector>
@@ -24,6 +26,8 @@ public:
 private:
     QAudioDevice m_currentDevice;
 	QAudioFormat m_audioFormat{};
+	QMediaDevices* m_devices{};
+	QComboBox* m_deviceBox{};
     QPushButton* m_playITD{};
 	QPushButton* m_playILD{};
 	QPushButton* m_playCombined{};
@@ -38,5 +42,7 @@ private slots:
 	void playITD();
 	void playILD();
 	void playCombined();
+	void deviceChanged(int index);
+	void updateAudioDevices();
 };
 

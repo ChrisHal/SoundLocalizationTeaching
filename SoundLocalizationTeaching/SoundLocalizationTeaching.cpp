@@ -54,7 +54,7 @@ static void TimeShiftAudio(std::span<float> data, double itd)
 
 
 SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
-    : QMainWindow(parent)
+    : m_devices(new QMediaDevices(this)), QMainWindow(parent)
 {
 	m_currentDevice = QMediaDevices::defaultAudioOutput();
 	m_audioFormat.setChannelCount(2);
@@ -69,8 +69,18 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	
 	QWidget* window = new QWidget;
 	QVBoxLayout* layout = new QVBoxLayout;
-	auto* lbl = new QLabel("<h3>Sound Localization Teaching</h3><p>Current audio output device:</p><p>" + m_currentDevice.description() + "</p>");
+	auto* lbl = new QLabel("<h3>Sound Localization Teaching</h3><p>Current audio output device:</p>");
 	layout->addWidget(lbl);
+
+	m_deviceBox = new QComboBox;
+	for (auto& deviceInfo : QMediaDevices::audioOutputs())
+		m_deviceBox->addItem(deviceInfo.description(), QVariant::fromValue(deviceInfo));
+	auto defaultDeviceIndex = m_deviceBox->findData(QVariant::fromValue(m_currentDevice));
+	m_deviceBox->setCurrentIndex(defaultDeviceIndex);
+	QObject::connect(m_deviceBox, &QComboBox::currentIndexChanged, this, &SoundLocalizationTeaching::deviceChanged);
+	QObject::connect(m_devices, &QMediaDevices::audioOutputsChanged, this, &SoundLocalizationTeaching::updateAudioDevices);
+	layout->addWidget(m_deviceBox);
+
 	auto* lblITD = new QLabel("ITD (µs): 0");
 	layout->addWidget(lblITD);
 	m_itdSlider = new QSlider(Qt::Horizontal);
@@ -193,4 +203,51 @@ void SoundLocalizationTeaching::playCombined()
 	QAudio::Error error = m_audioSink->error();
 	qDebug() << "Audio sink error:" << error;
 	m_audioSink->stop();
+}
+
+void SoundLocalizationTeaching::deviceChanged(int index)
+{
+	QAudioDevice dev = m_deviceBox->itemData(index).value<QAudioDevice>();
+	if (dev != m_currentDevice)
+	{
+		m_currentDevice = dev;
+		m_audioSink = std::make_unique<QAudioSink>(m_currentDevice, m_audioFormat);
+		m_audioSink->setVolume(0.25f);
+	}
+}
+
+void SoundLocalizationTeaching::updateAudioDevices()
+{
+	QSignalBlocker blockUpdates(m_deviceBox);
+
+	m_deviceBox->clear();
+
+	const QList<QAudioDevice> devices = QMediaDevices::audioOutputs();
+	for (const QAudioDevice& deviceInfo : devices)
+		m_deviceBox->addItem(deviceInfo.description(), QVariant::fromValue(deviceInfo));
+
+	const int currentDeviceIndex = m_deviceBox->findData(QVariant::fromValue(m_currentDevice));
+	if (currentDeviceIndex != -1)
+	{
+		// Select the previous device.
+		m_deviceBox->setCurrentIndex(currentDeviceIndex);
+	}
+	else
+	{
+		blockUpdates.unblock();
+
+		// Select the default device.
+		const QAudioDevice defaultDevice = QMediaDevices::defaultAudioOutput();
+		const int defaultDeviceIndex = m_deviceBox->findData(QVariant::fromValue(defaultDevice));
+		if (defaultDeviceIndex != -1)
+		{
+			const int currentIndex = m_deviceBox->currentIndex();
+			m_deviceBox->setCurrentIndex(defaultDeviceIndex);
+			if (defaultDeviceIndex == currentIndex)
+			{
+				// The selection did not change, so reinitialize audio explicitly.
+				deviceChanged(defaultDeviceIndex);
+			}
+		}
+	}
 }
