@@ -10,6 +10,7 @@
 #include <QPushButton>
 #include <QResource>
 #include <QFile>
+#include <QMessageBox>
 #include <span>
 #include <numbers>
 #include <cmath>
@@ -85,12 +86,12 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	layout->addWidget(lblITD);
 	m_itdSlider = new QSlider(Qt::Horizontal);
 	m_itdSlider->setRange(-MAX_ITD, MAX_ITD);
-	QObject::connect(m_itdSlider, &QSlider::valueChanged, [this, lblITD](int value) {
+    QObject::connect(m_itdSlider, &QSlider::valueChanged, this, [this, lblITD](int value) {
 		lblITD->setText(QString("ITD (µs): %1").arg(value));
 		});
 	layout->addWidget(m_itdSlider);
 	auto* btnResetITD = new QPushButton("Reset ITD");
-	QObject::connect(btnResetITD, &QPushButton::clicked, [this, lblITD]() {
+    QObject::connect(btnResetITD, &QPushButton::clicked, this, [this, lblITD]() {
 		m_itdSlider->setValue(0);
 		lblITD->setText("ITD (µs): 0");
 		});
@@ -105,7 +106,7 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	layout_left->addWidget(lblLeft);
 	m_leftSlider = new QSlider(Qt::Vertical);
 	m_leftSlider->setRange(-20, 0);
-	QObject::connect(m_leftSlider, &QSlider::valueChanged, [this, lblLeft](int value) {
+    QObject::connect(m_leftSlider, &QSlider::valueChanged, this, [this, lblLeft](int value) {
 		lblLeft->setText(QString("Left (dB):\n%1").arg(value));
 		});
 	layout_left->addWidget(m_leftSlider);
@@ -114,7 +115,7 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	layout_right->addWidget(lblRight);
 	m_rightSlider = new QSlider(Qt::Vertical);
 	m_rightSlider->setRange(-20, 0);
-	QObject::connect(m_rightSlider, &QSlider::valueChanged, [this, lblRight](int value) {
+    QObject::connect(m_rightSlider, &QSlider::valueChanged, this, [this, lblRight](int value) {
 		lblRight->setText(QString("Right (dB):\n%1").arg(value));
 		});
 	layout_right->addWidget(m_rightSlider);
@@ -160,7 +161,9 @@ void SoundLocalizationTeaching::playITD()
 	m_audioSink->reset();
 	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
 	QAudio::Error error = m_audioSink->error();
-	qDebug() << "Audio sink error:" << error;
+    if(error != QAudio::Error::NoError) {
+        QMessageBox::critical(this, "Audio Error", QString("Audio Error {1} occured").arg(error));
+    }
 	m_audioSink->stop();
 }
 
@@ -179,6 +182,10 @@ void SoundLocalizationTeaching::playILD()
 	}
 	m_audioSink->reset();
 	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
+    QAudio::Error error = m_audioSink->error();
+    if(error != QAudio::Error::NoError) {
+        QMessageBox::critical(this, "Audio Error", QString("Audio Error {1} occured").arg(error));
+    }
 	m_audioSink->stop();
 }
 
@@ -200,8 +207,10 @@ void SoundLocalizationTeaching::playCombined()
 	}
 	m_audioSink->reset();
 	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
-	QAudio::Error error = m_audioSink->error();
-	qDebug() << "Audio sink error:" << error;
+    QAudio::Error error = m_audioSink->error();
+    if(error != QAudio::Error::NoError) {
+        QMessageBox::critical(this, "Audio Error", QString("Audio Error {1} occured").arg(error));
+    }
 	m_audioSink->stop();
 }
 
