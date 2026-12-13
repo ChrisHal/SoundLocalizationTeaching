@@ -98,16 +98,7 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 		lblITD->setText(QString("ITD (µs): %1").arg(value));
 		});
 	layout->addWidget(m_itdSlider);
-<<<<<<< HEAD
-	auto* btnResetITD = new QPushButton("Reset ITD");
-    QObject::connect(btnResetITD, &QPushButton::clicked, this, [this, lblITD]() {
-		m_itdSlider->setValue(0);
-		lblITD->setText("ITD (µs): 0");
-		});
-	layout->addWidget(btnResetITD);
-=======
 
->>>>>>> 8e4bf2d (change placement of Reset ITD button)
 	m_playITD = new QPushButton("Play ITD");
 	QObject::connect(m_playITD, &QPushButton::clicked, this, &SoundLocalizationTeaching::playITD);
 	layout->addWidget(m_playITD);
