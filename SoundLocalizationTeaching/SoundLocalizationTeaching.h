@@ -34,7 +34,6 @@ private:
 	QSlider* m_itdSlider{};
 	QSlider* m_leftSlider{};
 	QSlider* m_rightSlider{};
-	QByteArray m_audioDataRaw{};
 	std::vector<float> m_audioData{};
 	std::unique_ptr<QAudioSink> m_audioSink{};
 

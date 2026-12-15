@@ -141,9 +141,9 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	if (!file.open(QIODevice::ReadOnly)) {
 		qDebug() << "Failed to open audio file.";
 	}
-	m_audioDataRaw = file.readAll();
-	m_audioData.resize(m_audioDataRaw.size() / sizeof(float));
-	std::memcpy(m_audioData.data(), m_audioDataRaw.constData(), m_audioData.size()*sizeof(float));
+	QByteArray audioDataRaw = file.readAll();
+	m_audioData.resize(audioDataRaw.size() / sizeof(float));
+	std::memcpy(m_audioData.data(), audioDataRaw.constData(), m_audioData.size()*sizeof(float));
 
 }
 
