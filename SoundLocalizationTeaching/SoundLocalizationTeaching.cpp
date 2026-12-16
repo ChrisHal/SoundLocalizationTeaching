@@ -99,7 +99,8 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 		});
 	layout->addWidget(m_itdSlider);
 
-	m_playITD = new QPushButton("Play ITD");
+	m_playITD = new QPushButton("Play ITD [a]");
+	m_playITD->setShortcut(QKeySequence("a"));
 	QObject::connect(m_playITD, &QPushButton::clicked, this, &SoundLocalizationTeaching::playITD);
 	layout->addWidget(m_playITD);
 	layout->addSpacing(20);
@@ -126,10 +127,12 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	layout_sliders->addLayout(layout_right);
 	layout->addLayout(layout_sliders);
 
-	m_playILD = new QPushButton("Play ILD");
+	m_playILD = new QPushButton("Play ILD [s]");
+	m_playILD->setShortcut(QKeySequence("s"));
 	QObject::connect(m_playILD, &QPushButton::clicked, this, &SoundLocalizationTeaching::playILD);
 	layout->addWidget(m_playILD);
-	m_playCombined = new QPushButton("Play Combined");
+	m_playCombined = new QPushButton("Play Combined [d]");
+	m_playCombined->setShortcut(QKeySequence("d"));
 	QObject::connect(m_playCombined, &QPushButton::clicked, this, &SoundLocalizationTeaching::playCombined);
 	layout->addWidget(m_playCombined);
 
