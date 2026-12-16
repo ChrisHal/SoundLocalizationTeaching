@@ -23,6 +23,7 @@
 
 constexpr int SAMPLE_RATE = 48000;
 constexpr int MAX_ITD = 800; // Maximum ITD in microseconds
+constexpr double MAX_RECOMMENDED_LENGTH = 2.5;
 
 static void TimeShiftAudio(std::span<float> data, double itd)
 {
@@ -320,6 +321,11 @@ void SoundLocalizationTeaching::loadAudioData()
 				qDebug() << decoder->error();
 				QMessageBox::information(this, "Audio Loaded", "Audio data loaded successfully.");
 				m_audioSink->setBufferFrameCount(m_audioData.size());
+				double duration = static_cast<double>(m_audioData.size()) / SAMPLE_RATE;
+				if (duration > MAX_RECOMMENDED_LENGTH)
+				{
+					QMessageBox::warning(this, "Long Audio File", QString("The loaded audio file is %1 seconds long, which may cause performance issues.").arg(duration, 0, 'f', 1));
+				}
 				//std::ofstream outFile("loaded_audio_data.raw", std::ios::binary);
 				//outFile.write(reinterpret_cast<const char*>(m_audioData.data()), m_audioData.size() * sizeof(float));
 			}
