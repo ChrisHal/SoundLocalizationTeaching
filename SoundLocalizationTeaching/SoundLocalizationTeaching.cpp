@@ -79,7 +79,7 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
     fileMenu->addAction("&Exit", QKeySequence("Ctrl+Q"), this, &QWidget::close);
 	QWidget* window = new QWidget;
 	QVBoxLayout* layout = new QVBoxLayout;
-	auto* lbl = new QLabel("<h3>Sound Localization Teaching</h3><p>Current audio output device:</p>");
+	auto* lbl = new QLabel("<h3>Sound Localization Teaching</h3><p>Please use headphones.</p><p>Current audio output device:</p>");
 	layout->addWidget(lbl);
 
 	m_deviceBox = new QComboBox;
