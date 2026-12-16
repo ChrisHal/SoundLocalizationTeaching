@@ -77,6 +77,9 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
     fileMenu->addAction("&Load Audio Data", QKeySequence("Ctrl+O"), this, &SoundLocalizationTeaching::loadAudioData);
     fileMenu->addAction("Load &Default Audio Data", QKeySequence("Ctrl+D"), this, &SoundLocalizationTeaching::loadDefaultAudioData);
     fileMenu->addAction("&Exit", QKeySequence("Ctrl+Q"), this, &QWidget::close);
+	auto* helpMenu = menuBar()->addMenu("&Help");
+    helpMenu->addAction("&About", QKeySequence("Ctrl+A"), this, &SoundLocalizationTeaching::showAboutDialog);
+
 	QWidget* window = new QWidget;
 	QVBoxLayout* layout = new QVBoxLayout;
 	auto* lbl = new QLabel("<h3>Sound Localization Teaching</h3><p>Please use headphones.</p><p>Current audio output device:</p>");
@@ -350,4 +353,10 @@ void SoundLocalizationTeaching::loadAudioData()
 		decoder->setSource(QUrl::fromLocalFile(filePath));
 		decoder->start();
 	}
+}
+
+void SoundLocalizationTeaching::showAboutDialog()
+{
+	QMessageBox::about(this, "About", "<h3>Sound Localization Teaching Application</h3><p>This application is designed to help users understand and practice sound localization techniques.</p>"
+	"<p>Copyright (C) 2026 by Christian R Halaszovich</p>");
 }

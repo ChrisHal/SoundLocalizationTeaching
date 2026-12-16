@@ -45,5 +45,6 @@ private slots:
 	void deviceChanged(int index);
 	void updateAudioDevices();
 	void loadAudioData();
+	void showAboutDialog();
 };
 
