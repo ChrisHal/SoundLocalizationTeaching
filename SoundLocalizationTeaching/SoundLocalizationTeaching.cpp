@@ -125,6 +125,14 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	layout_right->addWidget(m_rightSlider);
 	layout_sliders->addLayout(layout_left);
 	layout_sliders->addLayout(layout_right);
+	auto* btnResetSliders = new QPushButton("Reset ILD");
+	QObject::connect(btnResetSliders, &QPushButton::clicked, [this, lblLeft, lblRight]() {
+		m_leftSlider->setValue(0);
+		m_rightSlider->setValue(0);
+		lblLeft->setText("Left (dB):\n0");
+		lblRight->setText("Right (dB):\n0");
+	});
+	layout_sliders->addWidget(btnResetSliders);
 	layout->addLayout(layout_sliders);
 
 	m_playILD = new QPushButton("Play ILD [s]");
