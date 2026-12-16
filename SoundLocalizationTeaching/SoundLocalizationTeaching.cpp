@@ -174,8 +174,8 @@ void SoundLocalizationTeaching::playITD()
 	}
 	m_audioSink->reset();
 	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
-	QAudio::Error error = m_audioSink->error();
-    if(error != QAudio::Error::NoError) {
+	QtAudio::Error error = m_audioSink->error();
+    if(error != QtAudio::Error::NoError) {
         QMessageBox::critical(this, "Audio Error", QString("Audio Error {1} occured").arg(error));
     }
 	m_audioSink->stop();
@@ -196,8 +196,8 @@ void SoundLocalizationTeaching::playILD()
 	}
 	m_audioSink->reset();
 	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
-    QAudio::Error error = m_audioSink->error();
-    if(error != QAudio::Error::NoError) {
+    QtAudio::Error error = m_audioSink->error();
+    if(error != QtAudio::Error::NoError) {
         QMessageBox::critical(this, "Audio Error", QString("Audio Error {1} occured").arg(error));
     }
 	m_audioSink->stop();
@@ -221,8 +221,8 @@ void SoundLocalizationTeaching::playCombined()
 	}
 	m_audioSink->reset();
 	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
-    QAudio::Error error = m_audioSink->error();
-    if(error != QAudio::Error::NoError) {
+    QtAudio::Error error = m_audioSink->error();
+    if(error != QtAudio::Error::NoError) {
         QMessageBox::critical(this, "Audio Error", QString("Audio Error {1} occured").arg(error));
     }
 	m_audioSink->stop();
