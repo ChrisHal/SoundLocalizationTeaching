@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include <QtWidgets/QMainWindow>
+#include <QMainWindow>
 #include <QAudioDevice>
 #include <QAudioSink>
 #include <QAudioFormat>
@@ -24,7 +24,7 @@ public:
     ~SoundLocalizationTeaching();
 
 private:
-    QAudioDevice m_currentDevice;
+	QAudioDevice m_currentDevice;
 	QAudioFormat m_audioFormat{};
 	QMediaDevices* m_devices{};
 	QComboBox* m_deviceBox{};
@@ -38,10 +38,12 @@ private:
 	std::unique_ptr<QAudioSink> m_audioSink{};
 
 private slots:
+	void loadDefaultAudioData();
 	void playITD();
 	void playILD();
 	void playCombined();
 	void deviceChanged(int index);
 	void updateAudioDevices();
+	void loadAudioData();
 };
 

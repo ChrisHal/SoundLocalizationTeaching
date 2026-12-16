@@ -3,14 +3,18 @@
 
 #include "SoundLocalizationTeaching.h"
 #include <QMediaDevices>
+#include <QAudioDecoder>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QDebug>
 #include <QLabel>
+#include <QMenuBar>
+#include <QOverload>
 #include <QPushButton>
 #include <QResource>
 #include <QFile>
 #include <QMessageBox>
+#include <QFileDialog>
 #include <span>
 #include <numbers>
 #include <cmath>
@@ -19,6 +23,7 @@
 
 constexpr int SAMPLE_RATE = 48000;
 constexpr int MAX_ITD = 800; // Maximum ITD in microseconds
+constexpr double MAX_RECOMMENDED_LENGTH = 2.5;
 
 static void TimeShiftAudio(std::span<float> data, double itd)
 {
@@ -67,7 +72,11 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	}
 	m_audioSink = std::make_unique<QAudioSink>(m_currentDevice, m_audioFormat);
 	m_audioSink->setVolume(0.25f);
-	
+		
+	auto* fileMenu = menuBar()->addMenu("&File");
+    fileMenu->addAction("&Load Audio Data", QKeySequence("Ctrl+O"), this, &SoundLocalizationTeaching::loadAudioData);
+    fileMenu->addAction("Load &Default Audio Data", QKeySequence("Ctrl+D"), this, &SoundLocalizationTeaching::loadDefaultAudioData);
+    fileMenu->addAction("&Exit", QKeySequence("Ctrl+Q"), this, &QWidget::close);
 	QWidget* window = new QWidget;
 	QVBoxLayout* layout = new QVBoxLayout;
 	auto* lbl = new QLabel("<h3>Sound Localization Teaching</h3><p>Current audio output device:</p>");
@@ -148,18 +157,24 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	setCentralWidget(window);
 	window->show();
 
+	loadDefaultAudioData();
+
+}
+
+SoundLocalizationTeaching::~SoundLocalizationTeaching()
+{}
+
+void SoundLocalizationTeaching::loadDefaultAudioData()
+{
 	QFile file(":/handclap.raw");
 	if (!file.open(QIODevice::ReadOnly)) {
 		qDebug() << "Failed to open audio file.";
 	}
 	QByteArray audioDataRaw = file.readAll();
 	m_audioData.resize(audioDataRaw.size() / sizeof(float));
-	std::memcpy(m_audioData.data(), audioDataRaw.constData(), m_audioData.size()*sizeof(float));
-
+	std::memcpy(m_audioData.data(), audioDataRaw.constData(), m_audioData.size() * sizeof(float));
+	m_audioSink->setBufferFrameCount(m_audioData.size());
 }
-
-SoundLocalizationTeaching::~SoundLocalizationTeaching()
-{}
 
 void SoundLocalizationTeaching::playITD()
 {
@@ -176,7 +191,7 @@ void SoundLocalizationTeaching::playITD()
 	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
 	QtAudio::Error error = m_audioSink->error();
     if(error != QtAudio::Error::NoError) {
-        QMessageBox::critical(this, "Audio Error", QString("Audio Error {1} occured").arg(error));
+        QMessageBox::critical(this, "Audio Error", QString("Audio Error %1 occured").arg(error));
     }
 	m_audioSink->stop();
 }
@@ -272,5 +287,67 @@ void SoundLocalizationTeaching::updateAudioDevices()
 				deviceChanged(defaultDeviceIndex);
 			}
 		}
+	}
+}
+
+void SoundLocalizationTeaching::loadAudioData()
+{
+	QString filePath = QFileDialog::getOpenFileName(this, "Open Audio File", "", "Audio Files (*.*)");
+	if (!filePath.isEmpty())
+	{
+		m_audioData.clear();
+		QAudioFormat format;
+		format.setSampleRate(SAMPLE_RATE);
+		format.setChannelCount(1);
+		format.setSampleFormat(QAudioFormat::Float);
+		auto* decoder = new QAudioDecoder(this);
+		connect(decoder, qOverload<QAudioDecoder::Error>(&QAudioDecoder::error),
+			this, [this, decoder](QAudioDecoder::Error error) { 
+				QMessageBox::critical(this, "Audio Decoder Error", QString("Audio Decoder Error %1 occured\nLoading default sound.").arg(decoder->errorString()));
+				if (m_audioData.empty())
+				{
+					loadDefaultAudioData();
+				}
+			});
+		connect(decoder, &QAudioDecoder::finished, this, [this, decoder]() {
+			decoder->deleteLater();
+			if (m_audioData.empty())
+			{
+				QMessageBox::warning(this, "No Audio Data", "No audio data was loaded from the file.");
+				loadDefaultAudioData();
+			}
+			else
+			{
+				qDebug() << decoder->error();
+				QMessageBox::information(this, "Audio Loaded", "Audio data loaded successfully.");
+				m_audioSink->setBufferFrameCount(m_audioData.size());
+				double duration = static_cast<double>(m_audioData.size()) / SAMPLE_RATE;
+				if (duration > MAX_RECOMMENDED_LENGTH)
+				{
+					QMessageBox::warning(this, "Long Audio File", QString("The loaded audio file is %1 seconds long, which may cause performance issues.").arg(duration, 0, 'f', 1));
+				}
+				//std::ofstream outFile("loaded_audio_data.raw", std::ios::binary);
+				//outFile.write(reinterpret_cast<const char*>(m_audioData.data()), m_audioData.size() * sizeof(float));
+			}
+			});
+		connect(decoder, &QAudioDecoder::bufferReady, this, [this, decoder]() {
+			QAudioBuffer buffer = decoder->read();
+			auto error = decoder->error();
+			if (error != QAudioDecoder::NoError) {
+				QMessageBox::critical(this, "Audio Decoder Error", QString("Audio Decoder Error %1 occured").arg(decoder->errorString()));
+				return;
+			}
+			if (buffer.format().channelCount() == 1 && buffer.format().sampleFormat() == QAudioFormat::Float)
+			{
+				this->m_audioData.insert(m_audioData.end(), buffer.constData<float>(), buffer.constData<float>() + buffer.frameCount());
+			}
+			else
+			{
+				QMessageBox::warning(this, "Unsupported Format", "Format conversion failed.");
+			}
+			});
+		decoder->setAudioFormat(format);
+		decoder->setSource(QUrl::fromLocalFile(filePath));
+		decoder->start();
 	}
 }
