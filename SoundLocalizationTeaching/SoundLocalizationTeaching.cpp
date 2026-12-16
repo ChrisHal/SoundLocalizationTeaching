@@ -203,8 +203,8 @@ void SoundLocalizationTeaching::playILD()
 	int rightVolumeDb = m_rightSlider->value();
 	const auto Nsamples = m_audioData.size();
 	std::vector<float> audioData(Nsamples * 2);
-	const float factorLeft = std::pow(10.0f, leftVolumeDb / 20.0f);
-	const float factorRight = std::pow(10.0f, rightVolumeDb / 20.0f);
+	const float factorLeft = 0.7 * std::pow(10.0f, leftVolumeDb / 20.0f);
+	const float factorRight = 0.7 * std::pow(10.0f, rightVolumeDb / 20.0f);
 	for (int i = 0; i < Nsamples; ++i) {
 		audioData[2 * i] = std::clamp(m_audioData[i] * factorLeft, -1.0f, 1.0f);
 		audioData[2 * i + 1] = std::clamp(m_audioData[i] * factorRight, -1.0f, 1.0f);
