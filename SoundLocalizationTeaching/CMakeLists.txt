@@ -44,7 +44,7 @@ target_link_libraries(${PROJECT_NAME}
 
 if (MSVC)
     # warning level 4 and some
-    add_compile_options(/W4 /sdl /EHsc)
+    add_compile_options(/W4 /sdl /EHsc /arch:AVX)
 else()
     # lots of warnings
     add_compile_options(-Wall -Wextra -pedantic 
