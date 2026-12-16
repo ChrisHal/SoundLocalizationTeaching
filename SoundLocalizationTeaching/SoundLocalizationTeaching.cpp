@@ -109,7 +109,7 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	auto* lblLeft = new QLabel("Left (dB):\n0");
 	layout_left->addWidget(lblLeft);
 	m_leftSlider = new QSlider(Qt::Vertical);
-	m_leftSlider->setRange(-20, 0);
+	m_leftSlider->setRange(-20, 3);
     QObject::connect(m_leftSlider, &QSlider::valueChanged, this, [this, lblLeft](int value) {
 		lblLeft->setText(QString("Left (dB):\n%1").arg(value));
 		});
@@ -118,7 +118,7 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	auto* lblRight = new QLabel("Right (dB):\n0");
 	layout_right->addWidget(lblRight);
 	m_rightSlider = new QSlider(Qt::Vertical);
-	m_rightSlider->setRange(-20, 0);
+	m_rightSlider->setRange(-20, 3);
     QObject::connect(m_rightSlider, &QSlider::valueChanged, this, [this, lblRight](int value) {
 		lblRight->setText(QString("Right (dB):\n%1").arg(value));
 		});
