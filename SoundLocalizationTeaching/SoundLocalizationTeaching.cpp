@@ -20,7 +20,6 @@
 #include <cmath>
 #include <cstring>
 #include <fftw3.h>
-#include <fstream>
 
 constexpr int SAMPLE_RATE = 48000;
 constexpr int MAX_ITD = 800; // Maximum ITD in microseconds
@@ -74,9 +73,9 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	m_audioSink->setVolume(0.25f);
 		
 	auto* fileMenu = menuBar()->addMenu("&File");
-	fileMenu->addAction("&Load Audio Data", this, &SoundLocalizationTeaching::loadAudioData, QKeySequence("Ctrl+O"));
-	fileMenu->addAction("Load &Default Audio Data", this, &SoundLocalizationTeaching::loadDefaultAudioData, QKeySequence("Ctrl+D"));
-	fileMenu->addAction("&Exit", this, &QWidget::close, QKeySequence("Ctrl+Q"));
+    fileMenu->addAction("&Load Audio Data", QKeySequence("Ctrl+O"), this, &SoundLocalizationTeaching::loadAudioData);
+    fileMenu->addAction("Load &Default Audio Data", QKeySequence("Ctrl+D"), this, &SoundLocalizationTeaching::loadDefaultAudioData);
+    fileMenu->addAction("&Exit", QKeySequence("Ctrl+Q"), this, &QWidget::close);
 	QWidget* window = new QWidget;
 	QVBoxLayout* layout = new QVBoxLayout;
 	auto* lbl = new QLabel("<h3>Sound Localization Teaching</h3><p>Current audio output device:</p>");
