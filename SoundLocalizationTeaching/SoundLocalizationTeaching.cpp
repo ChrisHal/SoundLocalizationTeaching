@@ -173,6 +173,7 @@ void SoundLocalizationTeaching::loadDefaultAudioData()
 	QByteArray audioDataRaw = file.readAll();
 	m_audioData.resize(audioDataRaw.size() / sizeof(float));
 	std::memcpy(m_audioData.data(), audioDataRaw.constData(), m_audioData.size() * sizeof(float));
+	m_audioSink->setBufferFrameCount(m_audioData.size());
 }
 
 void SoundLocalizationTeaching::playITD()
@@ -319,6 +320,7 @@ void SoundLocalizationTeaching::loadAudioData()
 			{
 				qDebug() << decoder->error();
 				QMessageBox::information(this, "Audio Loaded", "Audio data loaded successfully.");
+				m_audioSink->setBufferFrameCount(m_audioData.size());
 				//std::ofstream outFile("loaded_audio_data.raw", std::ios::binary);
 				//outFile.write(reinterpret_cast<const char*>(m_audioData.data()), m_audioData.size() * sizeof(float));
 			}
