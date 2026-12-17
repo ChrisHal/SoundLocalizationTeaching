@@ -358,5 +358,6 @@ void SoundLocalizationTeaching::loadAudioData()
 void SoundLocalizationTeaching::showAboutDialog()
 {
 	QMessageBox::about(this, "About", "<h3>Sound Localization Teaching Application</h3><p>This application is designed to help users understand and practice sound localization techniques.</p>"
-	"<p>Copyright (C) 2026 by Christian R Halaszovich</p>");
+	"<p>Copyright (C) 2026 by Christian R Halaszovich</p>"
+	"<p>The <a href=\"https://github.com/ChrisHal/SoundLocalizationTeaching\">source code</a> for this application is available under the <a href=\"https://github.com/ChrisHal/SoundLocalizationTeaching/blob/2318b0dea604808e572df1c36c671e0d180e9613/LICENSE.txt\">GPL3 License</a>.</p>");
 }
