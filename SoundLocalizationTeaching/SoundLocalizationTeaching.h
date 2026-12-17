@@ -37,6 +37,8 @@ private:
 	std::vector<float> m_audioData{};
 	std::unique_ptr<QAudioSink> m_audioSink{};
 
+	void playAudio(const std::vector<float>& audioData);
+
 private slots:
 	void loadDefaultAudioData();
 	void playITD();

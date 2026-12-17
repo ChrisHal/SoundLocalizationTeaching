@@ -176,7 +176,17 @@ void SoundLocalizationTeaching::loadDefaultAudioData()
 	QByteArray audioDataRaw = file.readAll();
 	m_audioData.resize(audioDataRaw.size() / sizeof(float));
 	std::memcpy(m_audioData.data(), audioDataRaw.constData(), m_audioData.size() * sizeof(float));
-	m_audioSink->setBufferFrameCount(m_audioData.size());
+	}
+
+void SoundLocalizationTeaching::playAudio(const std::vector<float>& audioData)
+{
+	m_audioSink->reset();
+	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
+	QtAudio::Error error = m_audioSink->error();
+	if (error != QtAudio::Error::NoError) {
+		QMessageBox::critical(this, "Audio Error", QString("Audio Error %1 occured").arg(error));
+	}
+	m_audioSink->stop();
 }
 
 void SoundLocalizationTeaching::playITD()
@@ -190,13 +200,7 @@ void SoundLocalizationTeaching::playITD()
 		audioData[2 * i] = std::clamp(m_audioData[i]*0.7f, -1.0f, 1.0f);
 		audioData[2 * i + 1] = std::clamp(shiftedAudioData[i]*0.7f, -1.0f, 1.0f);
 	}
-	m_audioSink->reset();
-	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
-	QtAudio::Error error = m_audioSink->error();
-    if(error != QtAudio::Error::NoError) {
-        QMessageBox::critical(this, "Audio Error", QString("Audio Error %1 occured").arg(error));
-    }
-	m_audioSink->stop();
+	playAudio(audioData);
 }
 
 void SoundLocalizationTeaching::playILD()
@@ -212,13 +216,7 @@ void SoundLocalizationTeaching::playILD()
 		audioData[2 * i] = std::clamp(m_audioData[i] * factorLeft, -1.0f, 1.0f);
 		audioData[2 * i + 1] = std::clamp(m_audioData[i] * factorRight, -1.0f, 1.0f);
 	}
-	m_audioSink->reset();
-	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
-    QtAudio::Error error = m_audioSink->error();
-    if(error != QtAudio::Error::NoError) {
-        QMessageBox::critical(this, "Audio Error", QString("Audio Error {1} occured").arg(error));
-    }
-	m_audioSink->stop();
+	playAudio(audioData);
 }
 
 void SoundLocalizationTeaching::playCombined()
@@ -237,13 +235,7 @@ void SoundLocalizationTeaching::playCombined()
 		audioData[2 * i] = std::clamp(m_audioData[i] * factorLeft * 0.7f, -1.0f, 1.0f);
 		audioData[2 * i + 1] = std::clamp(shiftedAudioData[i] * factorRight * 0.7f, -1.0f, 1.0f);
 	}
-	m_audioSink->reset();
-	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
-    QtAudio::Error error = m_audioSink->error();
-    if(error != QtAudio::Error::NoError) {
-        QMessageBox::critical(this, "Audio Error", QString("Audio Error {1} occured").arg(error));
-    }
-	m_audioSink->stop();
+	playAudio(audioData);
 }
 
 void SoundLocalizationTeaching::deviceChanged(int index)
@@ -323,7 +315,6 @@ void SoundLocalizationTeaching::loadAudioData()
 			{
 				qDebug() << decoder->error();
 				QMessageBox::information(this, "Audio Loaded", "Audio data loaded successfully.");
-				m_audioSink->setBufferFrameCount(m_audioData.size());
 				double duration = static_cast<double>(m_audioData.size()) / SAMPLE_RATE;
 				if (duration > MAX_RECOMMENDED_LENGTH)
 				{
