@@ -72,7 +72,7 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 		qWarning() << "Default audio output device does not support the desired audio format.";
 	}
 	m_audioSink = std::make_unique<QAudioSink>(m_currentDevice, m_audioFormat);
-	m_audioSink->setVolume(0.25f);
+    //m_audioSink->setVolume(0.25f);
 		
 	auto* fileMenu = menuBar()->addMenu("&File");
     fileMenu->addAction("&Load Audio Data", QKeySequence("Ctrl+O"), this, &SoundLocalizationTeaching::loadAudioData);
@@ -156,7 +156,19 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	m_playCombined->setShortcut(QKeySequence("d"));
 	QObject::connect(m_playCombined, &QPushButton::clicked, this, &SoundLocalizationTeaching::playCombined);
 	layout->addWidget(m_playCombined);
-
+    auto sliderVol = new QSlider(Qt::Horizontal);
+    sliderVol->setRange(0, 100);
+    sliderVol->setValue(100);
+    connect(sliderVol, &QSlider::valueChanged, this, [this](int vol){
+        qreal linearVolume = QtAudio::convertVolume(vol / qreal(100.0),
+                                                    QtAudio::LogarithmicVolumeScale,
+                                                    QtAudio::LinearVolumeScale);
+        this->m_audioSink->setVolume(linearVolume);
+    });
+    auto lblVol = new QLabel("playback volume:");
+    lblVol->setAlignment(Qt::AlignHCenter);
+    layout->addWidget(lblVol);
+    layout->addWidget(sliderVol);
 	window->setLayout(layout);
 	setCentralWidget(window);
 	window->show();
