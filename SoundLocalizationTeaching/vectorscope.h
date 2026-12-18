@@ -19,8 +19,13 @@ public:
 public slots:
     void receiveData(const std::vector<float>& stereoData);
 
+protected:
+    void paintEvent(QPaintEvent *event) override;
+
 private:
     Ui::VectorScope *ui;
+    std::vector<float> m_dataMid;
+    std::vector<float> m_dataSide;
 };
 
 #endif // VECTORSCOPE_H
