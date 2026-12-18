@@ -12,6 +12,7 @@
 #include <QOverload>
 #include <QPushButton>
 #include <QResource>
+#include <QThread>
 #include <QFile>
 #include <QMessageBox>
 #include <QFileDialog>
@@ -186,6 +187,7 @@ void SoundLocalizationTeaching::playAudio(const std::vector<float>& audioData)
 	m_audioSink->setBufferSize(bytes_remaining);
 	auto* output = m_audioSink->start();
 	qDebug() << "Buffer set to " << m_audioSink->bufferSize() << " bytes";
+	auto waitTimeMS = m_audioSink->bufferSize() * 1000 / (SAMPLE_RATE * sizeof(float) * 2);
 	while (bytes_remaining > 0) {
 		auto bytes_written = output->write(data_ptr, bytes_remaining);
 		if (bytes_written > 0)
@@ -193,7 +195,9 @@ void SoundLocalizationTeaching::playAudio(const std::vector<float>& audioData)
 			data_ptr += bytes_written;
 			bytes_remaining -= bytes_written;
 		} else {
-			qDebug() << "Error writing audio data to output.";	}
+			qDebug() << "Error writing audio data to output.";
+			QThread::sleep(std::chrono::milliseconds(waitTimeMS/2));
+		}
 	}
 	QtAudio::Error error = m_audioSink->error();
 	if (error != QtAudio::Error::NoError) {
