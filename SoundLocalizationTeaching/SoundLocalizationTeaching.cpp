@@ -181,7 +181,20 @@ void SoundLocalizationTeaching::loadDefaultAudioData()
 void SoundLocalizationTeaching::playAudio(const std::vector<float>& audioData)
 {
 	m_audioSink->reset();
-	m_audioSink->start()->write(reinterpret_cast<const char*>(audioData.data()), audioData.size() * sizeof(float));
+	auto bytes_remaining = audioData.size() * sizeof(float);
+	const char* data_ptr = reinterpret_cast<const char*>(audioData.data());
+	m_audioSink->setBufferSize(bytes_remaining);
+	auto* output = m_audioSink->start();
+	qDebug() << "Buffer set to " << m_audioSink->bufferSize() << " bytes";
+	while (bytes_remaining > 0) {
+		auto bytes_written = output->write(data_ptr, bytes_remaining);
+		if (bytes_written > 0)
+		{
+			data_ptr += bytes_written;
+			bytes_remaining -= bytes_written;
+		} else {
+			qDebug() << "Error writing audio data to output.";	}
+	}
 	QtAudio::Error error = m_audioSink->error();
 	if (error != QtAudio::Error::NoError) {
 		QMessageBox::critical(this, "Audio Error", QString("Audio Error %1 occured").arg(error));
