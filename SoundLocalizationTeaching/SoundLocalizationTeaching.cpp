@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0
 
 #include "SoundLocalizationTeaching.h"
+#include <QGuiApplication>
 #include <QMediaDevices>
 #include <QAudioDecoder>
 #include <QVBoxLayout>
@@ -21,6 +22,7 @@
 #include <cmath>
 #include <cstring>
 #include <fftw3.h>
+#include "vectorscope.h"
 
 constexpr int SAMPLE_RATE = 48000;
 constexpr int MAX_ITD = 800; // Maximum ITD in microseconds
@@ -77,7 +79,14 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	auto* fileMenu = menuBar()->addMenu("&File");
     fileMenu->addAction("&Load Audio Data", QKeySequence("Ctrl+O"), this, &SoundLocalizationTeaching::loadAudioData);
     fileMenu->addAction("Load &Default Audio Data", QKeySequence("Ctrl+D"), this, &SoundLocalizationTeaching::loadDefaultAudioData);
-    fileMenu->addAction("&Exit", QKeySequence("Ctrl+Q"), this, &QWidget::close);
+    fileMenu->addAction("&Exit", QKeySequence("Ctrl+Q"), qGuiApp, &QGuiApplication::quit);
+    auto* windowsmenu = menuBar()->addMenu("&Tools");
+    windowsmenu->addAction("&Vector Scope", this, [this]{
+        auto vs = new VectorScope;
+        vs->setAttribute(Qt::WA_DeleteOnClose);
+        QObject::connect(this, &SoundLocalizationTeaching::dataReady, vs, &VectorScope::receiveData);
+        vs->show();
+    });
 	auto* helpMenu = menuBar()->addMenu("&Help");
     helpMenu->addAction("&About", QKeySequence("Ctrl+A"), this, &SoundLocalizationTeaching::showAboutDialog);
 
@@ -216,6 +225,7 @@ void SoundLocalizationTeaching::playAudio(const std::vector<float>& audioData)
 		QMessageBox::critical(this, "Audio Error", QString("Audio Error %1 occured").arg(error));
 	}
 	m_audioSink->stop();
+    emit dataReady(audioData);
 }
 
 void SoundLocalizationTeaching::playITD()

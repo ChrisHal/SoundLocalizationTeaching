@@ -23,6 +23,9 @@ public:
     SoundLocalizationTeaching(QWidget *parent = nullptr);
     ~SoundLocalizationTeaching();
 
+signals:
+    void dataReady(const std::vector<float>& stereoAudio);
+
 private:
 	QAudioDevice m_currentDevice;
 	QAudioFormat m_audioFormat{};
