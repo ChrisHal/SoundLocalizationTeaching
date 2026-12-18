@@ -99,7 +99,7 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
     auto* layout_itd = new QHBoxLayout;
     layout_itd->addWidget(lblITD);
     auto* btnResetITD = new QPushButton("Reset ITD");
-    QObject::connect(btnResetITD, &QPushButton::clicked, [this, lblITD]() {
+    QObject::connect(btnResetITD, &QPushButton::clicked, this, [this, lblITD]() {
         m_itdSlider->setValue(0);
         lblITD->setText("ITD (µs): 0");
     });
@@ -139,7 +139,7 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	layout_sliders->addLayout(layout_left);
 	layout_sliders->addLayout(layout_right);
 	auto* btnResetSliders = new QPushButton("Reset ILD");
-	QObject::connect(btnResetSliders, &QPushButton::clicked, [this, lblLeft, lblRight]() {
+    QObject::connect(btnResetSliders, &QPushButton::clicked, this, [this, lblLeft, lblRight]() {
 		m_leftSlider->setValue(0);
 		m_rightSlider->setValue(0);
 		lblLeft->setText("Left (dB):\n0");
