@@ -3,6 +3,7 @@
 
 #include "SoundLocalizationTeaching.h"
 #include <QGuiApplication>
+#include <QCloseEvent>
 #include <QMediaDevices>
 #include <QAudioDecoder>
 #include <QVBoxLayout>
@@ -226,6 +227,12 @@ void SoundLocalizationTeaching::playAudio(const std::vector<float>& audioData)
 	}
 	m_audioSink->stop();
     emit dataReady(audioData);
+}
+
+void SoundLocalizationTeaching::closeEvent(QCloseEvent *event)
+{
+	QCoreApplication::quit();
+    event->accept();
 }
 
 void SoundLocalizationTeaching::playITD()

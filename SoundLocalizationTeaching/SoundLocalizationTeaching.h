@@ -42,6 +42,9 @@ private:
 
 	void playAudio(const std::vector<float>& audioData);
 
+protected:
+	void closeEvent(QCloseEvent *event) override;
+
 private slots:
 	void loadDefaultAudioData();
 	void playITD();
