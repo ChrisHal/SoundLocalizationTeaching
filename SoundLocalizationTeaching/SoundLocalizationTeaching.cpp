@@ -85,7 +85,12 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	windowsmenu->addAction("&Vector Scope", this, [this]()
 						   {
 		if(m_vectorScope){
-			m_vectorScope->show();
+			if (m_vectorScope->isMinimized()) {
+				m_vectorScope->showNormal();
+			}
+			else {
+				m_vectorScope->show();
+			}
 			m_vectorScope->raise();
 		} else {
 			m_vectorScope = new VectorScope;
