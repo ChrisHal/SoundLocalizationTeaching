@@ -82,12 +82,21 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
     fileMenu->addAction("Load &Default Audio Data", QKeySequence("Ctrl+D"), this, &SoundLocalizationTeaching::loadDefaultAudioData);
     fileMenu->addAction("&Exit", QKeySequence("Ctrl+Q"), this, &SoundLocalizationTeaching::close);
     auto* windowsmenu = menuBar()->addMenu("&Tools");
-    windowsmenu->addAction("&Vector Scope", this, [this]{
-        auto vs = new VectorScope;
-        vs->setAttribute(Qt::WA_DeleteOnClose);
-        QObject::connect(this, &SoundLocalizationTeaching::dataReady, vs, &VectorScope::receiveData);
-        vs->show();
-    });
+	windowsmenu->addAction("&Vector Scope", this, [this]()
+						   {
+		if(m_vectorScope){
+			m_vectorScope->show();
+			m_vectorScope->raise();
+		} else {
+			m_vectorScope = new VectorScope;
+			m_vectorScope->setAttribute(Qt::WA_DeleteOnClose);
+			QObject::connect(this, &SoundLocalizationTeaching::dataReady, m_vectorScope, &VectorScope::receiveData);
+			connect(m_vectorScope, &VectorScope::destroyed, this, [this]() {
+				m_vectorScope = nullptr;
+			});
+			m_vectorScope->show();
+		}
+	});
 	auto* helpMenu = menuBar()->addMenu("&Help");
     helpMenu->addAction("&About", QKeySequence("Ctrl+A"), this, &SoundLocalizationTeaching::showAboutDialog);
 

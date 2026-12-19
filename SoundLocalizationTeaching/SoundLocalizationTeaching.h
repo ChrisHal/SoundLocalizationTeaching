@@ -14,6 +14,7 @@
 #include <QByteArray>
 #include <vector>
 #include <memory>
+#include "vectorscope.h"
 
 class SoundLocalizationTeaching : public QMainWindow
 {
@@ -37,6 +38,7 @@ private:
 	QSlider* m_itdSlider{};
 	QSlider* m_leftSlider{};
 	QSlider* m_rightSlider{};
+	VectorScope* m_vectorScope{};
 	std::vector<float> m_audioData{};
 	std::unique_ptr<QAudioSink> m_audioSink{};
 
