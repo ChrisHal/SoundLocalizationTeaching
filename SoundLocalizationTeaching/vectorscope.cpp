@@ -39,6 +39,7 @@ void VectorScope::paintEvent(QPaintEvent *event)
     painter.drawLine(QPointF(w/2.0, h/2.0-side/2.0),
                      QPointF(w/2.0, h/2.0+side/2.0));
     painter.setPen(pen);
+    painter.setPen(QApplication::palette().color(QPalette::WindowText));
     painter.drawText(QPointF(w/2.0-side/2.0, h/2.0), "side");
     painter.drawText(QPointF(w/2.0, h/2.0-side/3.0), "mid");
     const auto N = m_dataMid.size();
