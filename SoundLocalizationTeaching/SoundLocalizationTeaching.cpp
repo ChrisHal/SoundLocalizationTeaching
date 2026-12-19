@@ -79,7 +79,7 @@ SoundLocalizationTeaching::SoundLocalizationTeaching(QWidget *parent)
 	auto* fileMenu = menuBar()->addMenu("&File");
     fileMenu->addAction("&Load Audio Data", QKeySequence("Ctrl+O"), this, &SoundLocalizationTeaching::loadAudioData);
     fileMenu->addAction("Load &Default Audio Data", QKeySequence("Ctrl+D"), this, &SoundLocalizationTeaching::loadDefaultAudioData);
-    fileMenu->addAction("&Exit", QKeySequence("Ctrl+Q"), qGuiApp, &QGuiApplication::quit);
+    fileMenu->addAction("&Exit", QKeySequence("Ctrl+Q"), qGuiApp, &QGuiApplication::quit, Qt::QueuedConnection);
     auto* windowsmenu = menuBar()->addMenu("&Tools");
     windowsmenu->addAction("&Vector Scope", this, [this]{
         auto vs = new VectorScope;
