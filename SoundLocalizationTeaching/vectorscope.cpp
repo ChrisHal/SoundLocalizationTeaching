@@ -20,7 +20,7 @@ void VectorScope::receiveData(const std::vector<float> &stereoData) {
         float left = stereoData.at(2*i);
         float right = stereoData.at(2*i + 1);
         m_dataMid.at(i) = (left + right)/2.0f;
-        m_dataSide.at(i) = (left - right)/2.0f;
+        m_dataSide.at(i) = (right - left)/2.0f;
     }
     update();
 }
