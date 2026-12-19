@@ -21,6 +21,7 @@ set(PROJECT_SOURCES
     SoundLocalizationTeaching.h
     SoundLocalizationTeaching.cpp
     SoundLocalizationTeaching.qrc
+    vectorscope.h vectorscope.cpp vectorscope.ui
 )
 
 qt_add_executable(${PROJECT_NAME} ${PROJECT_SOURCES})
