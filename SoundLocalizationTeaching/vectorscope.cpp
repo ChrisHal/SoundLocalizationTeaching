@@ -25,6 +25,20 @@ void VectorScope::receiveData(const std::vector<float> &stereoData) {
     update();
 }
 
+static QColor blendColors(const QColor& c1, const QColor& c2, float alpha)
+{
+    QColor res;
+    res.setRgbF(c1.redF() * (1.0 - alpha) + c2.redF() * alpha,
+                c1.greenF() * (1.0 - alpha) + c2.greenF() * alpha,
+                c1.blueF() * (1.0 - alpha) + c2.blueF() * alpha);
+    return res;
+}
+
+static QPointF mapToWidget(double x, double y, double side, double w, double h)
+{
+	return QPointF(x / 2.0 * side + w / 2.0, -y / 2.0 * side + h / 2.0);
+}
+
 void VectorScope::paintEvent(QPaintEvent *event)
 {
     QPainter painter(this);
@@ -39,17 +53,16 @@ void VectorScope::paintEvent(QPaintEvent *event)
     painter.drawLine(QPointF(w/2.0, h/2.0-side/2.0),
                      QPointF(w/2.0, h/2.0+side/2.0));
     painter.setPen(pen);
-    painter.setPen(QApplication::palette().color(QPalette::WindowText));
+	QColor fg = QApplication::palette().color(QPalette::WindowText);
+	QColor bg = QApplication::palette().color(QPalette::Window);
+    painter.setPen(fg);
     painter.drawText(QPointF(w/2.0-side/2.0, h/2.0), "side");
     painter.drawText(QPointF(w/2.0, h/2.0-side/3.0), "mid");
     const auto N = m_dataMid.size();
     if(N == 0) return;
-    QPainterPath path;
-    path.moveTo(QPointF(m_dataSide.at(0)/2.0*side+w/2.0,
-                              -m_dataMid.at(0)/2.0*side+h/2.0));
     for(std::size_t i = 1; i < N; ++i){
-        path.lineTo(QPointF(m_dataSide.at(i)/2.0*side+w/2.0,
-                          -m_dataMid.at(i)/2.0*side+h/2.0));
+        painter.setPen(blendColors(fg, bg, (static_cast<float>(i) / N)));
+        painter.drawLine(mapToWidget(m_dataSide.at(i-1), m_dataMid.at(i-1), side, w, h),
+                         mapToWidget(m_dataSide.at(i), m_dataMid.at(i), side, w, h));
     }
-    painter.drawPath(path);
 }
